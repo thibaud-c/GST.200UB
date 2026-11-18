@@ -84,7 +84,7 @@ Use the lab instructions for tasks. The tutorials are supporting material for le
 
 - [Lab 01: average distance to BILLA in Graz](lab_01/README.md): instructions, source post, and marimo notebook.
 - [Lab 02: EDA and crime hotspot analysis](lab_02/README.md): source paper, training examples, and marimo exercise.
-- [Lab 03: network analysis and routing in Graz](lab_03/README.md): graph training and two paper adaptations.
+- [Lab 03: wheelchair-oriented routing in Graz](lab_03/README.md): street-data audits, network paths, and a route comparison based on Majic et al.
 - [Lab 04: how close is "close"?](lab_04/README.md): local LLM practice and an adaptation of Figures 1–4.
 - [Tutorials and cheatsheets](tutorials/README.md): setup, Python, SQL, code practices, and visualization.
 
