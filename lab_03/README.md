@@ -31,7 +31,7 @@ Help with individual steps: [Git](../tutorials/04_git.md),
 | --- | --- |
 | [exercise.py](exercise.py) | Worked examples followed by eleven tasks, from a small graph to a 100-pair route comparison. |
 | [notes.md](notes.md) | Independent explanations of graphs, paths, centrality, communities, data limitations, and library functions. |
-| [demo.py](demo.py) | A short example connecting SQL edge selection with a route detour. |
+| [demo.py](demo.py) | **Demo 1** compares routes with and without stairs. **Demo 2** collects campus buildings from Overture and Microsoft and compares them in Kepler. |
 
 The exercise contains the instructions needed for the practical work. Notes
 links offer more depth. For local reading, open `notes.md` in VS Code and use
@@ -99,12 +99,33 @@ every comparison.
 - Missing `ST_` functions: rerun the SQL extension cell in B2.
 - An image search returns no items: widen its date range and check the
   collection ID against the dataset page.
-- An elevation HTTP 403: rerun the cell requesting its temporary signed URL,
-  then rerun the raster read. Keep the signed URL out of shared notes.
+- **HTTP 403 while reading a tile.** Rerun the search that returned the item, then the cell that reads its asset. The catalog signs returned assets automatically. Share the item ID if you need help.
 - A Kepler widget does not render: use Matplotlib or export the map with
   `.to_html("lab03_route.html")`. See the [Live Server instructions](../tutorials/09_visualization.md#4-display-keplergl-inside-marimo).
 
 Use the [handbook cheatsheet](notes.md#library-cheatsheet) for API links.
+
+### Rebuild the course environment with Python 3.14.10
+
+If importing `planetary_computer` fails, first check the course environment
+in a separate terminal inside the `GST.200UB` folder:
+
+```sh
+uv run python -c "import sys, planetary_computer, pystac_client; print(sys.version.split()[0])"
+```
+
+If this prints `3.14.10` but the notebook still fails, use **Python: Select Interpreter** in VS Code and choose the course’s `.venv`, then restart marimo.
+
+If the import fails in the terminal or the version differs, save your work and close marimo and any Python sessions using this project. On Windows this releases locked package files. In the folder containing the course’s `pyproject.toml`, run these commands in PowerShell or a macOS terminal:
+
+```sh
+uv python install 3.14.10
+uv venv --clear --python 3.14.10 .venv
+uv sync --python 3.14.10
+uv run python -c "import sys, planetary_computer, pystac_client; print(sys.version.split()[0])"
+```
+
+The second command clears and recreates the project’s `.venv` directory. The last command should print `3.14.10`. Reopen the notebook with the new interpreter. If VS Code asks for its path, choose `.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS.
 
 ## Optional reading
 
@@ -116,3 +137,4 @@ Use the [handbook cheatsheet](notes.md#library-cheatsheet) for API links.
 - [Overture and its sources](https://docs.overturemaps.org/attribution/)
 - [Copernicus/ESA](https://scihub.copernicus.eu/) for the [elevation](https://planetarycomputer.microsoft.com/dataset/cop-dem-glo-30) data
 - [Sentinel-2](https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a)
+- [Microsoft Building Footprints](https://planetarycomputer.microsoft.com/dataset/ms-buildings), provided under ODbL

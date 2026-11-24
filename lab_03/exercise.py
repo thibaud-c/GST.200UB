@@ -18,10 +18,10 @@ def _():
     import requests
     import rasterio
     import random
-    from pystac_client import Client
+    import pystac_client
+    import planetary_computer
 
     return (
-        Client,
         gpd,
         leafmap,
         mo,
@@ -29,8 +29,10 @@ def _():
         nx,
         ox,
         pd,
+        planetary_computer,
         plt,
         px,
+        pystac_client,
         random,
         rasterio,
         requests,
@@ -667,21 +669,30 @@ def _(mo):
 
     Find **Sentinel-2 Level-2A** in the [Planetary Computer catalog](https://planetarycomputer.microsoft.com/catalog).
     Check its collection ID and [search parameters](https://pystac-client.readthedocs.io/en/stable/api.html#pystac_client.Client.search).
-    This query returns item descriptions, not the image pixels. An item's `assets` link to its files and previews.
+    Search the catalog for items covering the district. Each item's `assets` link to its files and previews.
+    The `sign_inplace` modifier adds temporary access when items arrive. Reuse this catalog for the DEM in Task 5.
     """)
     return
 
 
 @app.cell
-def _(Client, study_bbox):
-    pc_catalog = Client.open("https://planetarycomputer.microsoft.com/api/stac/v1")
-    image_search = pc_catalog.search(
+def _(planetary_computer, pystac_client):
+    mpc_catalog = pystac_client.Client.open(
+        "https://planetarycomputer.microsoft.com/api/stac/v1",
+        modifier=planetary_computer.sign_inplace,
+    )
+    return (mpc_catalog,)
+
+
+@app.cell
+def _(mpc_catalog, study_bbox):
+    image_search = mpc_catalog.search(
         collections=["sentinel-2-l2a"], bbox=study_bbox,
         datetime="2025-06-01/2025-08-31", max_items=1,
     )
     image_items = list(image_search.items())
     print("Items retrieved:", len(image_items))
-    return image_items, pc_catalog
+    return (image_items,)
 
 
 @app.cell
@@ -710,11 +721,11 @@ def _(mo):
     <a id="task-5-find-elevation-and-sample-a-point"></a>
     ### Task 5. Find elevation and sample a point
 
-    Find **Copernicus DEM GLO-30** in the catalog. Read its dataset page to identify the collection and elevation asset.
+    Find the collection ID and elevation asset on the [Copernicus DEM GLO-30 dataset page](https://planetarycomputer.microsoft.com/dataset/cop-dem-glo-30).
     Reuse [B3](#b3-search-a-cloud-catalog) to return **one STAC item** covering our bbox. This small area fits one tile.
     Print its ID and inspect its asset keys. Do not add Sentinel's date/cloud filters to this elevation search.
 
-    The cells after your function show how to sign the asset URL, sample one coordinate, and plot a small raster window.
+    Pass the signed item’s `data` asset URL to Rasterio. The next cells sample one coordinate and plot the district.
     After they run, move the sample from Hauptplatz to Schlossberg. Predict the difference and inspect the map.
     """)
     return
@@ -730,9 +741,9 @@ def find_elevation_item(catalog, bbox):
 
 
 @app.cell
-def _(mo, pc_catalog, study_bbox):
+def _(mo, mpc_catalog, study_bbox):
     # Check the results of Task 5.
-    dem_item = find_elevation_item(pc_catalog, study_bbox)
+    dem_item = find_elevation_item(mpc_catalog, study_bbox)
     mo.stop(dem_item is None, mo.md("Task 5: not complete. Return the elevation STAC item."))
     assert dem_item.collection_id == "cop-dem-glo-30", "FAIL: check the collection."
     assert "data" in dem_item.assets, "FAIL: inspect the elevation asset keys."
@@ -742,12 +753,9 @@ def _(mo, pc_catalog, study_bbox):
 
 
 @app.cell
-def _(dem_item, requests):
-    # Azure gives this public asset a temporary read URL.
-    dem_url = requests.get(
-        "https://planetarycomputer.microsoft.com/api/sas/v1/sign",
-        params={"href": dem_item.assets["data"].href}, timeout=60,
-    ).json()["href"]
+def _(dem_item):
+    # The catalog has signed this asset. Rasterio can open its URL directly.
+    dem_url = dem_item.assets["data"].href
     return (dem_url,)
 
 

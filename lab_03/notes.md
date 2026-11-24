@@ -84,8 +84,8 @@ outcomes distinct when reporting results.
 selecting a new nearest node measure the same journey? Explain what changed
 before calling the new result a detour.
 
-[Try paths and disconnections in exercise A1](exercise.py#L62)
-and [implement routing in Task 10](exercise.py#L1191).
+[Try paths and disconnections in exercise A1](exercise.py#L64)
+and [implement routing in Task 10](exercise.py#L1199).
 [NetworkX shortest-path documentation](https://networkx.org/documentation/stable/reference/algorithms/shortest_paths.html).
 
 <a id="topology-and-geometry"></a>
@@ -144,8 +144,8 @@ Check source records when a restriction changes your result.
 a crossing between them. Which connections are recorded? Could you establish
 usable kerbs or a legal crossing from line positions alone?
 
-[Inspect spatial edge tables in exercise A3](exercise.py#L338)
-and [prepare the routing graph in Task 6](exercise.py#L811).
+[Inspect spatial edge tables in exercise A3](exercise.py#L340)
+and [prepare the routing graph in Task 6](exercise.py#L819).
 [OSMnx conversion reference](https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.convert)
 and [OSM sidewalk guidance](https://wiki.openstreetmap.org/wiki/Sidewalks).
 
@@ -294,8 +294,8 @@ explain what a travel model must add.
 Can you say 40% of the street length has known surface? Can you say the other
 60% is unpaved? State what extra calculation or observation each claim needs.
 
-[Run the buildings query in B2](exercise.py#L531)
-and [query transportation in Task 4](exercise.py#L615).
+[Run the buildings query in B2](exercise.py#L533)
+and [query transportation in Task 4](exercise.py#L617).
 [Overture DuckDB guide](https://docs.overturemaps.org/getting-data/duckdb/),
 [segment schema](https://docs.overturemaps.org/schema/reference/transportation/segment/),
 and [segments and connectors](https://docs.overturemaps.org/guides/transportation/segments-and-connectors/).
@@ -314,9 +314,10 @@ The `cop-dem-glo-30` collection links to elevation COGs. A cloud optimized
 GeoTIFF arranges raster data so a client can request blocks covering a small
 window. You do not need the entire global dataset.
 
-Some assets use temporary signed URLs for read access. Request a fresh URL
-from Microsoft's signing service before opening an asset. Reusing an expired
-URL can produce HTTP 403. This is different from a missing elevation value.
+Open the catalog with `modifier=planetary_computer.sign_inplace`. When a search
+returns an item, the modifier adds temporary access to its assets. For a DEM,
+pass `dem_item.assets["data"].href` straight to `rasterio.open`. If access later
+returns HTTP 403, rerun the item search and then the raster cell.
 
 ### Search before reading the pixels
 
@@ -386,10 +387,10 @@ field measurements answer questions the coarse model cannot.
 but put a steep ramp inside only one. Which quantities in the notebook would
 be identical? What additional data would distinguish the two?
 
-[Try adding and filtering slope in A2](exercise.py#L167)
-and [find and sample the real raster in Task 5](exercise.py#L711).
+[Try adding and filtering slope in A2](exercise.py#L169)
+and [find and sample the real raster in Task 5](exercise.py#L722).
 [Planetary Computer Copernicus DEM](https://planetarycomputer.microsoft.com/dataset/cop-dem-glo-30),
-[Microsoft signing API](https://planetarycomputer.microsoft.com/api/sas/v1/docs),
+[Microsoft’s guide to asset access](https://planetarycomputer.microsoft.com/docs/concepts/sas/),
 and [GeoPandas/Rasterio sampling walkthrough](https://geopandas.org/en/stable/gallery/geopandas_rasterio_sample.html).
 
 <a id="rules-and-comparisons"></a>
@@ -497,8 +498,8 @@ not estimate the share of accessible wheelchair journeys in Graz.
 unknown edges made the difference. Choose one observation you would collect
 first to decide whether the connection is plausible.
 
-[Write the pandas filter in Task 9](exercise.py#L1029)
-and [compare 100 fixed journeys in Task 11](exercise.py#L1364).
+[Write the pandas filter in Task 9](exercise.py#L1037)
+and [compare 100 fixed journeys in Task 11](exercise.py#L1372).
 The lab's research starting point is [Majic et al., 2026](https://agile-giss.copernicus.org/articles/7/12/2026/).
 
 <a id="network-analysis-beyond-routing"></a>
