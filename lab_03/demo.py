@@ -211,5 +211,125 @@ def _(leafmap, microsoft, overture):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    # Lab 03 demo 3: Community Analysis.
+    """)
+    return
+
+
+@app.cell
+def _():
+    import random
+    import osmnx as ox
+
+    return ox, random
+
+
+@app.cell
+def _(ox):
+    boundaries = ox.features_from_place("Graz, Austria", tags={"admin_level": "9"})
+    print("Number of raw boundaries:", len(boundaries))
+    boundaries
+    return (boundaries,)
+
+
+@app.cell
+def _(boundaries):
+    districts = boundaries.loc["relation", ["name", "geometry"]].copy()
+    print(f"{len(districts)} districts:", ", ".join(sorted(districts["name"])))
+    districts.plot()
+    return (districts,)
+
+
+@app.cell
+def _(ox):
+    drive = ox.graph_from_place("Graz, Austria", network_type="drive", simplify=True)
+    print(f"{len(drive)} junctions and endpoints, {drive.number_of_edges():,} streets")
+    return (drive,)
+
+
+@app.cell
+def _(drive, ox):
+    fig1, ax1 = ox.plot_graph(drive, node_size=3)
+    return
+
+
+@app.cell
+def _(drive, ox):
+    segments = ox.graph_to_gdfs(drive, nodes=False)
+    road_types = ["residential", "primary", "secondary", "tertiary"]
+    kept = segments.loc[segments["highway"].isin(road_types)]
+
+    road_graph = ox.truncate.largest_component(drive.edge_subgraph(kept.index)) #https://osmnx.readthedocs.io/en/stable/user-reference.html#module-osmnx.truncate
+
+    print(f"{len(road_graph)} junctions and endpoints, {road_graph.number_of_edges():,} streets")
+    return (road_graph,)
+
+
+@app.cell
+def _(ox, road_graph):
+    fig2, ax2 = ox.plot_graph(road_graph, node_size=3)
+    return
+
+
+@app.cell
+def _(random, road_graph):
+    weighted_roads = road_graph.copy()
+    _rng = random.Random(42)
+    for _u, _v, _street in weighted_roads.edges(data=True):
+        _street["strength"] = _rng.random()
+    return (weighted_roads,)
+
+
+@app.cell
+def _(nx, weighted_roads):
+    resolution = 0.19
+
+    def group_junctions(seed):
+        return nx.community.louvain_communities(
+            weighted_roads, 
+            weight="length", 
+            resolution=resolution, # Higher resolution produces smaller communities. Low resolution produces larger communities.
+            seed=seed # random state
+        )
+
+    run_a = group_junctions(5)
+    run_b = group_junctions(7)
+    print(f"Run A: {len(run_a)} communities. Run B: {len(run_b)} communities.")
+    return run_a, run_b
+
+
+@app.cell
+def _(pd):
+    def community_layer(groups):
+        dict_communities = {}
+        for community_id, nodes in enumerate(groups):
+            for node in nodes: 
+                dict_communities[node] = community_id
+        dict_communities
+
+        return pd.Series(dict_communities, name="community")
+
+    return
+
+
+@app.cell
+def _(community_layer2, districts, drive, leafmap, ox, run_a, run_b):
+    _outlines = districts.copy()
+    _outlines.geometry = districts.boundary
+
+    nodes = ox.convert.graph_to_gdfs(drive, edges=False).to_crs("EPSG:4326")
+
+    road_map = leafmap.Map(center=[47.07, 15.44], zoom=11)
+    road_map.add_gdf(nodes.assign(community=community_layer2(run_a)), layer_name="Run A")
+    road_map.add_gdf(nodes.assign(community=community_layer2(run_b)), layer_name="Run B")
+    road_map.add_gdf(_outlines, layer_name="District outlines")
+    road_map.to_html("road_map.html")
+    road_map
+    return
+
+
 if __name__ == "__main__":
     app.run()
